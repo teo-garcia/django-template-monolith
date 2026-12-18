@@ -7,7 +7,7 @@ modern Python tooling**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://python.org)
-[![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)](https://djangoproject.com)
+[![Django](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)](https://djangoproject.com)
 [![Django Ninja](https://img.shields.io/badge/Django_Ninja-1.4-009688)](https://django-ninja.dev)
 
 Part of the [@teo-garcia/templates](https://github.com/teo-garcia/templates)
@@ -21,7 +21,7 @@ ecosystem
 
 | Category          | Technologies                                          |
 | ----------------- | ----------------------------------------------------- |
-| **Framework**     | Django 5.2 with ASGI (Uvicorn/Gunicorn)               |
+| **Framework**     | Django 6.1 with ASGI (Uvicorn/Gunicorn)               |
 | **API**           | Django Ninja (automatic OpenAPI, Pydantic schemas)     |
 | **Database**      | PostgreSQL 17, Django ORM, native migrations           |
 | **Cache**         | Redis with django-redis                                |
