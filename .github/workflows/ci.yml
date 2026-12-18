@@ -92,20 +92,27 @@ jobs:
 
       - name: Start conformance server
         env:
+          CORS_ORIGIN: http://localhost:3000
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/django_monolith_test
+          DEBUG: "false"
           METRICS_ENABLED: "true"
           OTEL_ENABLED: "false"
           REDIS_HOST: localhost
           REDIS_PORT: "6379"
-          THROTTLE_LIMIT: 1000/m
+          THROTTLE_LIMIT: 200/m
+          TRUST_PROXY_HOPS: "1"
         run: |
           uv run gunicorn app.config.asgi:application -k uvicorn_worker.UvicornWorker --bind 127.0.0.1:43118 --workers 1 > "$RUNNER_TEMP/backend-conformance.log" 2>&1 &
           echo "$!" > "$RUNNER_TEMP/backend-conformance.pid"
 
       - name: Shared backend conformance
-        uses: teo-garcia/templates/conformance/backend@da8df26c4c9a9f0299d227be6164898301e1888f
+        uses: teo-garcia/templates/conformance/backend@bca45ae1d244010bdc51f41dc81602d10c930f7b
         with:
           base_url: http://127.0.0.1:43118
+          cors_origin: http://localhost:3000
+          trusted_proxy: "true"
+          postgres_container: ${{ job.services.postgres.id }}
+          redis_container: ${{ job.services.redis.id }}
 
       - name: Upload conformance log
         if: failure()

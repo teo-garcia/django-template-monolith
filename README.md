@@ -115,7 +115,27 @@ contraction with the first code release that stops using the old shape.
 | `GET /metrics`      | Prometheus metrics endpoint                          |
 
 Structured JSON logs are emitted via `structlog`, with request ID propagation
-through the shared middleware stack.
+through the shared middleware stack. An incoming `X-Request-ID` is kept only if
+it matches `[A-Za-z0-9._-]{1,128}`; otherwise a new one is generated.
+
+### API behavior
+
+- Task fields are camelCase (`createdAt`, `updatedAt`). `PATCH` leaves omitted
+  fields unchanged; `description: null` clears the description.
+- Invalid values, unknown fields and blank titles return 422; broken JSON 400;
+  a non-JSON body 415; unknown or malformed ids 404; unsupported methods 405.
+  Every error uses the error envelope. Unexpected errors return a generic 500
+  and the detail goes only to the logs.
+- Requests that match no route are counted as `route="unmatched"` in metrics.
+- Rate limits are keyed on the client address. With `TRUST_PROXY_HOPS=N` the Nth
+  entry from the right of `X-Forwarded-For` is used (`1` behind the bundled
+  nginx, which the production compose file sets). With `0` the header is
+  ignored. `gunicorn.conf.py` stops uvicorn from rewriting the address itself.
+  A `429` carries `X-RateLimit-*` and `Retry-After`.
+- If Redis is down, requests keep working (rate limiting is skipped, with a
+  warning) and `/health/ready` returns 503. If PostgreSQL is down, readiness
+  returns 503 and API requests fail fast (3 s connect timeout) with a 500
+  error envelope. Both recover on their own.
 
 ---
 
@@ -123,14 +143,16 @@ through the shared middleware stack.
 
 | Variable         | Description                  | Default                  |
 | ---------------- | ---------------------------- | ------------------------ |
-| `DEBUG`          | Django debug mode            | `true`                   |
+| `DEBUG`          | Django debug mode            | `false`                  |
 | `PORT`           | Application port             | `8000`                   |
 | `HTTP_PORT`      | Nginx host port in production compose | `8080` |
 | `DATABASE_URL`   | PostgreSQL connection string | Required                 |
 | `REDIS_HOST`     | Redis host                   | `localhost`              |
 | `REDIS_PORT`     | Redis port                   | `6379`                   |
 | `API_PREFIX`     | Versioned API route prefix   | `/api/v1`                |
-| `CORS_ORIGINS`   | Allowed frontend origins     | `http://localhost:3000`  |
+| `CORS_ORIGIN`    | Allowed frontend origin      | `http://localhost:3000`  |
+| `THROTTLE_LIMIT` | Rate limit per client address | `100/m`                 |
+| `TRUST_PROXY_HOPS` | Proxies that append to `X-Forwarded-For` (`0` ignores the header) | `0` |
 | `LOG_LEVEL`      | Logging verbosity            | `INFO`                   |
 | `METRICS_ENABLED`| Enable Prometheus metrics    | `true`                   |
 | `SECURE_SSL_REDIRECT` | Redirect HTTP to HTTPS in deployment | `false` |

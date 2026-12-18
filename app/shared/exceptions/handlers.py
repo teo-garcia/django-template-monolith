@@ -38,12 +38,18 @@ def _api_error_body(
     return body
 
 
+def error_response(request: HttpRequest, status: int, message: str, error: str) -> JsonResponse:
+    return JsonResponse(_api_error_body(request, status, message, error), status=status)
+
+
 def not_found_error_handler(request: HttpRequest, exception: Exception) -> JsonResponse:
     del exception
-    return JsonResponse(
-        _api_error_body(request, 404, "Not Found", "NotFound"),
-        status=404,
-    )
+    return error_response(request, 404, "Not Found", "NotFound")
+
+
+def server_error_handler(request: HttpRequest) -> JsonResponse:
+    """Last resort for errors raised outside the API (middleware, URL resolution)."""
+    return error_response(request, 500, "An unexpected error occurred.", "InternalServerError")
 
 
 def register_exception_handlers(api: NinjaAPI) -> None:

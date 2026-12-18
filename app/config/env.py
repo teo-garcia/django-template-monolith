@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,6 +43,8 @@ class AppSettings(BaseSettings):
 
     # Rate Limiting
     throttle_limit: str = "100/m"
+    # Proxies in front of the app that append to X-Forwarded-For (0 = ignore the header)
+    trust_proxy_hops: int = Field(default=0, ge=0, le=10)
 
     # Metrics
     metrics_enabled: bool = True

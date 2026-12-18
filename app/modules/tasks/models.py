@@ -14,7 +14,7 @@ class TaskStatus(models.TextChoices):
 class Task(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=255)
-    description = models.TextField(blank=True, default="")
+    description = models.TextField(blank=True, null=True, default=None)  # noqa: DJ001
     status = models.CharField(
         max_length=20,
         choices=TaskStatus.choices,

@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from ninja.errors import HttpError
 
 from app.modules.tasks.models import Task, TaskStatus
@@ -30,7 +31,7 @@ class TasksService:
     def find_one(task_id: str) -> Task:
         try:
             return Task.objects.get(pk=task_id)
-        except Task.DoesNotExist as err:
+        except (Task.DoesNotExist, ValidationError) as err:  # ValidationError: malformed id
             raise HttpError(404, "Task not found") from err
 
     @staticmethod

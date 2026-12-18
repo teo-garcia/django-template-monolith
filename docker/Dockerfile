@@ -24,6 +24,7 @@ WORKDIR /code
 COPY --from=builder --chown=appuser:appgroup /code/.venv /code/.venv
 COPY --from=builder --chown=appuser:appgroup /code/app /code/app
 COPY --from=builder --chown=appuser:appgroup /code/manage.py /code/manage.py
+COPY --from=builder --chown=appuser:appgroup /code/gunicorn.conf.py /code/gunicorn.conf.py
 
 ENV PATH="/code/.venv/bin:$PATH"
 

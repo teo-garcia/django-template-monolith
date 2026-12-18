@@ -13,7 +13,11 @@ from app.shared.ratelimit import api_ratelimit
 router = Router(tags=["tasks"])
 
 
-@router.get("", response={HTTPStatus.OK: TaskListResponse, HTTPStatus.UNPROCESSABLE_ENTITY: ErrorEnvelope})
+@router.get(
+    "",
+    response={HTTPStatus.OK: TaskListResponse, HTTPStatus.UNPROCESSABLE_ENTITY: ErrorEnvelope},
+    by_alias=True,
+)
 @api_ratelimit
 def list_tasks(
     request: HttpRequest,
@@ -29,7 +33,7 @@ def list_tasks(
     )
 
 
-@router.get("/{task_id}", response={HTTPStatus.OK: TaskResponse, HTTPStatus.NOT_FOUND: ErrorEnvelope})
+@router.get("/{task_id}", response={HTTPStatus.OK: TaskResponse, HTTPStatus.NOT_FOUND: ErrorEnvelope}, by_alias=True)
 @api_ratelimit
 def get_task(request: HttpRequest, task_id: str) -> TaskResponse:
     task = TasksService.find_one(task_id)
@@ -39,6 +43,7 @@ def get_task(request: HttpRequest, task_id: str) -> TaskResponse:
 @router.post(
     "",
     response={HTTPStatus.CREATED: TaskResponse, HTTPStatus.UNPROCESSABLE_ENTITY: ErrorEnvelope},
+    by_alias=True,
 )
 @api_ratelimit
 def create_task(request: HttpRequest, data: CreateTaskSchema) -> Status[TaskResponse]:
@@ -53,6 +58,7 @@ def create_task(request: HttpRequest, data: CreateTaskSchema) -> Status[TaskResp
         HTTPStatus.NOT_FOUND: ErrorEnvelope,
         HTTPStatus.UNPROCESSABLE_ENTITY: ErrorEnvelope,
     },
+    by_alias=True,
 )
 @api_ratelimit
 def update_task(request: HttpRequest, task_id: str, data: UpdateTaskSchema) -> TaskResponse:
