@@ -1,12 +1,15 @@
 .PHONY: dev start build ruff-config lint lint-check lint-types format format-check django-check django-check-deploy test test-cov check db-migrate db-deploy db-reset db-seed docker-dev
 
+# PORT from the environment wins, then .env, then 8000.
+PORT ?= $(or $(shell sed -n 's/^PORT=\([0-9][0-9]*\).*/\1/p' .env 2>/dev/null),8000)
+
 # -- Development --
 
 dev:
-	uv run uvicorn app.config.asgi:application --reload --host 0.0.0.0 --port 8000
+	uv run uvicorn app.config.asgi:application --reload --host 0.0.0.0 --port $(PORT)
 
 start:
-	uv run gunicorn app.config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:8000
+	uv run gunicorn app.config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:$(PORT)
 
 build:
 	docker build -f docker/Dockerfile -t django-template-monolith .
