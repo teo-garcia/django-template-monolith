@@ -1,3 +1,4 @@
+import re
 import uuid
 from collections.abc import Callable
 
@@ -5,13 +6,16 @@ import structlog
 from django.http import HttpRequest, HttpResponse
 from opentelemetry import trace
 
+_VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,128}")
+
 
 class RequestIdMiddleware:
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        request_id = request.headers.get("x-request-id", str(uuid.uuid4()))
+        incoming = request.headers.get("x-request-id", "")
+        request_id = incoming if _VALID_REQUEST_ID.fullmatch(incoming) else str(uuid.uuid4())
         request.META["REQUEST_ID"] = request_id
 
         span_context = trace.get_current_span().get_span_context()

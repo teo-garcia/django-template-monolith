@@ -4,7 +4,7 @@ from collections.abc import Callable
 from django.http import HttpRequest, HttpResponse
 from prometheus_client import Counter, Histogram
 
-UNKNOWN_ROUTE = "__unknown__"
+UNKNOWN_ROUTE = "unmatched"
 
 REQUEST_COUNT = Counter(
     "http_requests_total",

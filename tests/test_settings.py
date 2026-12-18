@@ -12,4 +12,4 @@ def test_database_from_url_decodes_credentials_and_options() -> None:
     assert config["PASSWORD"] == expected_password
     assert config["HOST"] == "db.example.com"
     assert config["PORT"] == "5433"
-    assert config["OPTIONS"] == {"sslmode": "require"}
+    assert config["OPTIONS"] == {"connect_timeout": 3, "sslmode": "require"}

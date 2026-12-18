@@ -30,10 +30,9 @@ def _database_from_url(database_url: str) -> dict[str, Any]:
         "HOST": parsed.hostname,
         "PORT": str(parsed.port or ""),
         "CONN_MAX_AGE": 600,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {"connect_timeout": 3, **dict(parse_qsl(parsed.query, keep_blank_values=True))},
     }
-
-    if parsed.query:
-        config["OPTIONS"] = dict(parse_qsl(parsed.query, keep_blank_values=True))
 
     return config
 
@@ -53,6 +52,7 @@ MIDDLEWARE = [
     "app.shared.middleware.request_id.RequestIdMiddleware",
     "app.shared.middleware.security_headers.SecurityHeadersMiddleware",
     "app.shared.middleware.logging_mw.LoggingMiddleware",
+    "app.shared.middleware.content_type.JsonContentTypeMiddleware",
     "app.shared.middleware.response_envelope.ResponseEnvelopeMiddleware",
     "app.shared.middleware.ratelimit.RateLimitHeadersMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -85,6 +85,8 @@ CACHES = {
         "LOCATION": _settings.redis_url,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "SOCKET_CONNECT_TIMEOUT": 1,
+            "SOCKET_TIMEOUT": 1,
         },
     },
 }

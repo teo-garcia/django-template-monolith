@@ -24,5 +24,7 @@ class RateLimitHeadersMiddleware:
             response["X-RateLimit-Limit"] = str(usage["limit"])
             response["X-RateLimit-Remaining"] = str(max(usage["limit"] - usage["count"], 0))
             response["X-RateLimit-Reset"] = str(int(time.time()) + max(usage["time_left"], 0))
+            if response.status_code == 429:
+                response["Retry-After"] = str(max(usage["time_left"], 1))
 
         return response

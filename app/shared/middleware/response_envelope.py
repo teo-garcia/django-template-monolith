@@ -1,12 +1,14 @@
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
+from http import HTTPStatus
 from time import perf_counter
 from typing import Any
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
 
 from app.config.env import get_settings
+from app.shared.exceptions.handlers import error_response
 
 # Paths served verbatim. Health and metrics are parsed by orchestrators and
 # Prometheus, and the docs routes serve HTML/the OpenAPI document, so none of
@@ -35,6 +37,11 @@ class ResponseEnvelopeMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         started = perf_counter()
         response = self.get_response(request)
+
+        # Errors raised before a handler runs (405, 400 from Django) arrive as
+        # plain text; give them the same error envelope as everything else.
+        if response.status_code >= 400 and not response.headers.get("Content-Type", "").startswith("application/json"):
+            return self._as_error_envelope(request, response)
 
         if _is_unwrapped(request.path):
             return response
@@ -86,4 +93,13 @@ class ResponseEnvelopeMiddleware:
             if key.lower() not in {"content-type", "content-length"}:
                 enveloped[key] = value
 
+        return enveloped
+
+    @staticmethod
+    def _as_error_envelope(request: HttpRequest, response: HttpResponse) -> HttpResponse:
+        phrase = HTTPStatus(response.status_code).phrase
+        enveloped = error_response(request, response.status_code, phrase, phrase.title().replace(" ", ""))
+        for key, value in response.items():
+            if key.lower() not in {"content-type", "content-length"}:
+                enveloped[key] = value
         return enveloped
