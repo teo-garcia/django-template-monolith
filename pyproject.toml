@@ -1,6 +1,6 @@
 [project]
 name = "django-template-monolith"
-version = "0.0.0"
+version = "0.1.0"
 description = "Django monolith template with Django Ninja, PostgreSQL, Redis, observability, and production-grade tooling"
 requires-python = ">=3.12"
 license = "MIT"
