@@ -38,6 +38,22 @@ def _api_error_body(
     return body
 
 
+def field_errors(details: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Group messages by field: the JSON field or query parameter, a dotted path
+    when nested, and `body` when the body itself is invalid."""
+    errors: dict[str, list[str]] = {}
+    for detail in details:
+        loc = [str(part) for part in detail["loc"]]
+        # Ninja names the body parameter ("body", "data", <field>); drop that prefix.
+        path = loc[2:] if loc[:1] == ["body"] else loc[1:]
+        message = str(detail["msg"]).removeprefix("Value error, ")
+        message = message[:1].upper() + message[1:]
+        if not message.endswith("."):
+            message += "."
+        errors.setdefault(".".join(path) or "body", []).append(message)
+    return errors
+
+
 def error_response(request: HttpRequest, status: int, message: str, error: str) -> JsonResponse:
     return JsonResponse(_api_error_body(request, status, message, error), status=status)
 
@@ -65,7 +81,7 @@ def register_exception_handlers(api: NinjaAPI) -> None:
     def validation_error_handler(request: HttpRequest, exc: ValidationError) -> HttpResponse:
         return api.create_response(
             request,
-            _api_error_body(request, 422, "Validation failed", "ValidationError", exc.errors),
+            _api_error_body(request, 422, "Validation failed", "ValidationError", field_errors(exc.errors)),
             status=422,
         )
 
