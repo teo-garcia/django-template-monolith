@@ -124,7 +124,9 @@ it matches `[A-Za-z0-9._-]{1,128}`; otherwise a new one is generated.
   fields unchanged; `description: null` clears the description.
 - Invalid values, unknown fields and blank titles return 422; broken JSON 400;
   a non-JSON body 415; unknown or malformed ids 404; unsupported methods 405.
-  Every error uses the error envelope. Unexpected errors return a generic 500
+  Every error uses the error envelope; a 422 adds `errors`, a map from each
+  field (or query parameter, dotted when nested, `body` for a non-object body)
+  to its messages. Task ids are UUID strings. Unexpected errors return a generic 500
   and the detail goes only to the logs.
 - Requests that match no route are counted as `route="unmatched"` in metrics.
 - Rate limits are keyed on the client address. With `TRUST_PROXY_HOPS=N` the Nth

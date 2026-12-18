@@ -32,7 +32,7 @@ def test_openapi_schema_lists_operational_and_api_routes() -> None:
     assert "/health" in paths
     assert "/metrics" in paths
     assert "/api/v1/tasks" in paths
-    assert "/api/v1/tasks/{task_id}" in paths
+    assert "/api/v1/tasks/{id}" in paths
     schemas = response.json()["components"]["schemas"]
     assert "ErrorEnvelope" in schemas
     assert "SuccessEnvelope" in schemas
@@ -69,3 +69,16 @@ def test_unknown_route_uses_error_envelope() -> None:
         "error": "NotFound",
         "meta": {"requestId": "00000000-0000-4000-8000-000000000001"},
     }
+
+
+@pytest.mark.django_db
+def test_openapi_documents_task_fields_and_validation_errors() -> None:
+    schemas = Client().get("/openapi.json").json()["components"]["schemas"]
+    task = schemas["TaskResponse"]
+    assert len(task["properties"]) == 7
+    assert sorted(task["required"]) == sorted(task["properties"])
+    assert task["properties"]["status"] == {"$ref": "#/components/schemas/TaskStatus"}
+    assert len(schemas["TaskStatus"]["enum"]) == 4
+    errors = schemas["ErrorEnvelope"]["properties"]["errors"]["anyOf"][0]
+    assert errors["additionalProperties"]["items"] == {"type": "string"}
+    assert "success" in schemas["ErrorEnvelope"]["required"]

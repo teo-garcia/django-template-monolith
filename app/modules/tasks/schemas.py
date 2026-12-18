@@ -60,7 +60,7 @@ class TaskResponse(Schema):
     id: UUID
     title: str
     description: str | None
-    status: str
+    status: TaskStatus
     priority: int
     created_at: datetime
     updated_at: datetime

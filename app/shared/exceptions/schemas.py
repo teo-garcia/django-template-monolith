@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Literal
 
 from ninja import Schema
 from pydantic import Field
@@ -9,12 +9,12 @@ class ErrorMeta(Schema):
 
 
 class ErrorEnvelope(Schema):
-    success: bool = False
+    success: Literal[False]
     statusCode: int = Field(..., ge=400)  # noqa: N815
     timestamp: str
     path: str
     method: str
-    message: str | list[str]
+    message: str
     error: str
-    errors: Any | None = None
+    errors: dict[str, list[str]] | None = None
     meta: ErrorMeta | None = None
