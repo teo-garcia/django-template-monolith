@@ -33,10 +33,13 @@ def list_tasks(
     )
 
 
-@router.get("/{task_id}", response={HTTPStatus.OK: TaskResponse, HTTPStatus.NOT_FOUND: ErrorEnvelope}, by_alias=True)
+@router.get("/{id}", response={HTTPStatus.OK: TaskResponse, HTTPStatus.NOT_FOUND: ErrorEnvelope}, by_alias=True)
 @api_ratelimit
-def get_task(request: HttpRequest, task_id: str) -> TaskResponse:
-    task = TasksService.find_one(task_id)
+def get_task(
+    request: HttpRequest,
+    id: str,  # noqa: A002
+) -> TaskResponse:
+    task = TasksService.find_one(id)
     return TaskResponse.from_orm(task)
 
 
@@ -52,7 +55,7 @@ def create_task(request: HttpRequest, data: CreateTaskSchema) -> Status[TaskResp
 
 
 @router.patch(
-    "/{task_id}",
+    "/{id}",
     response={
         HTTPStatus.OK: TaskResponse,
         HTTPStatus.NOT_FOUND: ErrorEnvelope,
@@ -61,16 +64,23 @@ def create_task(request: HttpRequest, data: CreateTaskSchema) -> Status[TaskResp
     by_alias=True,
 )
 @api_ratelimit
-def update_task(request: HttpRequest, task_id: str, data: UpdateTaskSchema) -> TaskResponse:
-    task = TasksService.update(task_id, data)
+def update_task(
+    request: HttpRequest,
+    id: str,  # noqa: A002
+    data: UpdateTaskSchema,
+) -> TaskResponse:
+    task = TasksService.update(id, data)
     return TaskResponse.from_orm(task)
 
 
 @router.delete(
-    "/{task_id}",
+    "/{id}",
     response={HTTPStatus.NO_CONTENT: None, HTTPStatus.NOT_FOUND: ErrorEnvelope},
 )
 @api_ratelimit
-def delete_task(request: HttpRequest, task_id: str) -> HttpResponse:
-    TasksService.delete(task_id)
+def delete_task(
+    request: HttpRequest,
+    id: str,  # noqa: A002
+) -> HttpResponse:
+    TasksService.delete(id)
     return HttpResponse(status=204)

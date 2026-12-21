@@ -58,6 +58,30 @@ class TestErrorMapping:
         assert response.status_code == 422  # type: ignore[attr-defined]
         assert response.json()["success"] is False  # type: ignore[attr-defined]
 
+    @pytest.mark.parametrize(
+        ("body", "field"),
+        [
+            ({"title": "   "}, "title"),
+            ({"title": None}, "title"),
+            ({"title": "a", "priority": 99}, "priority"),
+            ({"title": "a", "status": "nope"}, "status"),
+            ({"title": "a", "unexpected": True}, "unexpected"),
+            ({"title": "a\u0000b"}, "title"),
+            ([1], "body"),
+        ],
+    )
+    def test_validation_errors_map_fields_to_messages(self, client: Client, body: object, field: str) -> None:
+        data = post(client, body).json()  # type: ignore[attr-defined]
+        assert data["error"] == "ValidationError"
+        assert list(data["errors"]) == [field]
+        assert all(m.endswith(".") and "Value error" not in m for m in data["errors"][field])
+
+    @pytest.mark.parametrize("query", ["page=0", "page=abc", "pageSize=0", "pageSize=101", "status=nope"])
+    def test_invalid_query_errors_name_the_parameter(self, client: Client, query: str) -> None:
+        response = client.get(f"{TASKS}?{query}")
+        assert response.status_code == 422
+        assert list(response.json()["errors"]) == [query.split("=")[0]]
+
     def test_broken_json_is_400_and_wrong_content_type_is_415(self, client: Client) -> None:
         assert post(client, '{"title":').status_code == 400  # type: ignore[attr-defined]
         assert post(client, "title=a", "text/plain").status_code == 415  # type: ignore[attr-defined]
