@@ -48,10 +48,10 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
     "app.shared.middleware.request_id.RequestIdMiddleware",
-    "app.shared.middleware.security_headers.SecurityHeadersMiddleware",
     "app.shared.middleware.logging_mw.LoggingMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "app.shared.middleware.security_headers.SecurityHeadersMiddleware",
     "app.shared.middleware.content_type.JsonContentTypeMiddleware",
     "app.shared.middleware.response_envelope.ResponseEnvelopeMiddleware",
     "app.shared.middleware.ratelimit.RateLimitHeadersMiddleware",
@@ -60,7 +60,7 @@ MIDDLEWARE = [
 ]
 
 if _settings.cors_enabled:
-    MIDDLEWARE.insert(0, "app.shared.middleware.cors.CorsMiddleware")
+    MIDDLEWARE.insert(2, "app.shared.middleware.cors.CorsMiddleware")
 if _settings.metrics_enabled:
     MIDDLEWARE.append("app.shared.metrics.middleware.MetricsMiddleware")
 
@@ -113,26 +113,8 @@ RATELIMIT_USE_CACHE = "default"
 RATELIMIT_FAIL_OPEN = True
 RATELIMIT_RATE = _settings.throttle_limit
 
-# Structlog logging
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-        },
-    },
-    "root": {
-        "handlers": ["console"],
-        "level": _settings.log_level.upper(),
-    },
-    "loggers": {
-        "django": {
-            "handlers": ["console"],
-            "level": _settings.log_level.upper(),
-            "propagate": False,
-        },
-    },
-}
+# ASGI, WSGI and manage.py configure the same structlog renderer. Keep Django
+# setup from reinstalling console handlers that include URLs and exceptions.
+LOGGING_CONFIG = None
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "app.config.settings")

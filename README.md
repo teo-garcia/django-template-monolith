@@ -116,7 +116,10 @@ contraction with the first code release that stops using the old shape.
 
 Structured JSON logs are emitted via `structlog`, with request ID propagation
 through the shared middleware stack. An incoming `X-Request-ID` is kept only if
-it matches `[A-Za-z0-9._-]{1,128}`; otherwise a new one is generated.
+it matches `[A-Za-z0-9._-]{1,128}`. Other values are replaced. The `request`
+event includes `request_id`, method, route pattern, status and `duration_ms`.
+Set `LOG_JSON=false` for console output in development. Framework logs retain
+the source and severity without message text.
 
 ### API behavior
 
@@ -127,7 +130,7 @@ it matches `[A-Za-z0-9._-]{1,128}`; otherwise a new one is generated.
   Every error uses the error envelope; a 422 adds `errors`, a map from each
   field (or query parameter, dotted when nested, `body` for a non-object body)
   to its messages. Task ids are UUID strings. Unexpected errors return a generic 500
-  and the detail goes only to the logs.
+  and the completion log records the failure category without exception text.
 - Requests that match no route are counted as `route="unmatched"` in metrics.
 - Rate limits are keyed on the client address. With `TRUST_PROXY_HOPS=N` the Nth
   entry from the right of `X-Forwarded-For` is used (`1` behind the bundled
