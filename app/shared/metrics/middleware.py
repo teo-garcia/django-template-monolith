@@ -19,7 +19,7 @@ REQUEST_DURATION = Histogram(
 )
 
 
-def _route_label(request: HttpRequest) -> str:
+def route_label(request: HttpRequest) -> str:
     resolver_match = getattr(request, "resolver_match", None)
     route = getattr(resolver_match, "route", None)
     if not isinstance(route, str):
@@ -36,7 +36,7 @@ class MetricsMiddleware:
         response = self.get_response(request)
         duration = time.perf_counter() - start
 
-        route = _route_label(request)
+        route = route_label(request)
         REQUEST_COUNT.labels(method=request.method, route=route, status=str(response.status_code)).inc()
         REQUEST_DURATION.labels(method=request.method, route=route).observe(duration)
 

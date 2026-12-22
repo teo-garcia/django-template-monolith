@@ -46,7 +46,7 @@ def api_ratelimit[**P, R](view_func: Callable[P, R]) -> Callable[P, R]:
             usage = get_usage(request, group="api", key=client_address, rate=_api_rate, increment=True)
         except Exception:
             # Fail open: a cache outage must not take the API down with it.
-            logger.warning("ratelimit_unavailable", exc_info=True)
+            logger.warning("ratelimit_unavailable")
             usage = None
 
         if usage is not None:

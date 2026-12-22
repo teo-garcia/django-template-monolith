@@ -1,13 +1,11 @@
 from datetime import UTC, datetime
 from typing import Any
 
-import structlog
+from django.db import DatabaseError
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django_ratelimit.exceptions import Ratelimited
 from ninja import NinjaAPI
 from ninja.errors import HttpError, ValidationError
-
-logger = structlog.get_logger("exceptions")
 
 
 def _request_path(request: HttpRequest) -> str:
@@ -95,8 +93,7 @@ def register_exception_handlers(api: NinjaAPI) -> None:
 
     @api.exception_handler(Exception)
     def unhandled_error_handler(request: HttpRequest, exc: Exception) -> HttpResponse:
-        request_id = request.META.get("REQUEST_ID", "unknown")
-        logger.error("unhandled_error", exc_info=exc, request_id=request_id)
+        request.META["API_ERROR_KIND"] = "database" if isinstance(exc, DatabaseError) else "application"
         return api.create_response(
             request,
             _api_error_body(
