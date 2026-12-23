@@ -10,7 +10,7 @@ modern Python tooling**
 [![Django](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)](https://djangoproject.com)
 [![Django Ninja](https://img.shields.io/badge/Django_Ninja-1.4-009688)](https://django-ninja.dev)
 
-Part of the [@teo-garcia/templates](https://github.com/teo-garcia/templates)
+Part of the [@teo-garcia/stack](https://github.com/teo-garcia/stack)
 ecosystem
 
 </div>
