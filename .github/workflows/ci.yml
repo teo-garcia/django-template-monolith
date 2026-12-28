@@ -95,6 +95,7 @@ jobs:
 
       - name: Start conformance server
         env:
+          DOCS_ENABLED: "true"
           CORS_ORIGIN: http://localhost:3000
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/django_monolith_test
           DEBUG: "false"

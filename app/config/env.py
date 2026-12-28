@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from pydantic import Field
@@ -16,6 +17,7 @@ class AppSettings(BaseSettings):
     app_name: str = "Django Monolith Template"
     app_version: str = "1"
     debug: bool = False
+    docs_enabled: bool = Field(default_factory=lambda: os.environ.get("DOCS_DEV_DEFAULT") == "true")
     port: int = 8000
     api_prefix: str = "/api/v1"
     secret_key: str = "django-insecure-django-template-local-development-key"  # noqa: S105

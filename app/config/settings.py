@@ -39,11 +39,13 @@ def _database_from_url(database_url: str) -> dict[str, Any]:
 
 SECRET_KEY = _settings.secret_key
 DEBUG = _settings.debug
+DOCS_ENABLED = _settings.docs_enabled
 ALLOWED_HOSTS = _settings.allowed_hosts_list
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "ninja",
     "app.modules.tasks",
 ]
 

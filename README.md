@@ -55,7 +55,13 @@ uv run python manage.py migrate
 make dev
 ```
 
-API docs are reachable at `http://localhost:8000/docs`.
+Open Swagger UI at `http://localhost:8000/docs`. Expand `POST /api/v1/tasks`,
+select **Try it out**, and execute the example request. The OpenAPI schema is
+available at `/openapi.json`.
+
+`make dev` and development Compose enable Swagger UI by default. Use
+`DOCS_ENABLED=false` to disable the documentation, schema, and Swagger UI assets.
+Production Compose keeps them disabled unless you explicitly set `DOCS_ENABLED=true`.
 
 ---
 

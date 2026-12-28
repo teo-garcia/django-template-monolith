@@ -6,7 +6,7 @@ PORT ?= $(or $(shell sed -n 's/^PORT=\([0-9][0-9]*\).*/\1/p' .env 2>/dev/null),8
 # -- Development --
 
 dev:
-	uv run uvicorn app.config.asgi:application --reload --no-proxy-headers --host 0.0.0.0 --port $(PORT)
+	DOCS_DEV_DEFAULT=true uv run uvicorn app.config.asgi:application --reload --no-proxy-headers --host 0.0.0.0 --port $(PORT)
 
 start:
 	uv run gunicorn app.config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:$(PORT)
