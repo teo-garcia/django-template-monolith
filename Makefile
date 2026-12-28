@@ -37,13 +37,15 @@ format-check: ruff-config
 django-check:
 	uv run python manage.py check
 
+# Check synthetic defaults unless deployment values are exported in the shell.
 django-check-deploy:
-	SECRET_KEY="$${SECRET_KEY:-deployment-check-secret-key-with-enough-entropy-for-django}" \
-	SECURE_SSL_REDIRECT="$${SECURE_SSL_REDIRECT:-true}" \
-	SECURE_HSTS_SECONDS="$${SECURE_HSTS_SECONDS:-31536000}" \
-	SESSION_COOKIE_SECURE="$${SESSION_COOKIE_SECURE:-true}" \
-	CSRF_COOKIE_SECURE="$${CSRF_COOKIE_SECURE:-true}" \
-	uv run python manage.py check --deploy
+	DEBUG="$${DEBUG-false}" \
+	SECRET_KEY="$${SECRET_KEY-deployment-check-secret-key-with-enough-entropy-for-django}" \
+	SECURE_SSL_REDIRECT="$${SECURE_SSL_REDIRECT-true}" \
+	SECURE_HSTS_SECONDS="$${SECURE_HSTS_SECONDS-31536000}" \
+	SESSION_COOKIE_SECURE="$${SESSION_COOKIE_SECURE-true}" \
+	CSRF_COOKIE_SECURE="$${CSRF_COOKIE_SECURE-true}" \
+	uv run python manage.py check --deploy --fail-level WARNING
 
 test:
 	uv run pytest
@@ -51,7 +53,7 @@ test:
 test-cov:
 	uv run pytest --cov --cov-report=term-missing --cov-report=lcov --cov-report=html
 
-check: lint-check format-check lint-types django-check test
+check: lint-check format-check lint-types django-check django-check-deploy test
 
 # -- Database --
 

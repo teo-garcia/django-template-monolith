@@ -25,7 +25,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       REDIS_TTL: ${REDIS_TTL:-3600}
       TRUST_PROXY_HOPS: 1
-      PORT: ${PORT:-8000}
+      # Only nginx exposes a host port and it overwrites X-Forwarded-Proto.
+      TRUST_FORWARDED_PROTO: "true"
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_JSON: "true"
       CORS_ENABLED: ${CORS_ENABLED:-true}
@@ -54,7 +55,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget -q --spider http://localhost/health/live || exit 1",
+          "wget -q --spider http://127.0.0.1/health/live || exit 1",
         ]
       interval: 30s
       timeout: 3s

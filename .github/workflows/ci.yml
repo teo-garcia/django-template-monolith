@@ -68,6 +68,9 @@ jobs:
       - name: Type check
         run: uv run mypy .
 
+      - name: Django system and deployment checks
+        run: make django-check django-check-deploy
+
       - name: Test
         run: uv run pytest --cov --cov-report=xml
         env:

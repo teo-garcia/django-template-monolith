@@ -47,7 +47,7 @@ ecosystem
 ## Quick Start
 
 ```bash
-uv sync
+uv sync --frozen
 cp .env.example .env
 cp .env.test.example .env.test
 docker compose up -d db redis
@@ -68,8 +68,8 @@ API docs are reachable at `http://localhost:8000/docs`.
 | `make build`       | Build production Docker image            |
 | `make test`        | Run tests                                |
 | `make test-cov`    | Run tests with coverage                  |
-| `make check`       | Run lint, format, typecheck, and tests   |
-| `make django-check-deploy` | Run Django deployment checks with production security defaults |
+| `make check`       | Run lint, format, types, Django system and deployment checks, and tests |
+| `make django-check-deploy` | Run Django deployment checks and fail on warnings |
 | `make lint`        | Lint and fix with Ruff                   |
 | `make lint-types`  | Type check with mypy                     |
 | `make format`      | Format with Ruff                         |
@@ -149,7 +149,7 @@ the source and severity without message text.
 | Variable         | Description                  | Default                  |
 | ---------------- | ---------------------------- | ------------------------ |
 | `DEBUG`          | Django debug mode            | `false`                  |
-| `PORT`           | Application port             | `8000`                   |
+| `PORT`           | Direct server or development Compose host port | `8000` |
 | `HTTP_PORT`      | Nginx host port in production compose | `8080` |
 | `DATABASE_URL`   | PostgreSQL connection string | Required                 |
 | `REDIS_HOST`     | Redis host                   | `localhost`              |
@@ -158,6 +158,7 @@ the source and severity without message text.
 | `CORS_ORIGIN`    | Allowed frontend origin      | `http://localhost:3000`  |
 | `THROTTLE_LIMIT` | Rate limit per client address | `100/m`                 |
 | `TRUST_PROXY_HOPS` | Proxies that append to `X-Forwarded-For` (`0` ignores the header) | `0` |
+| `TRUST_FORWARDED_PROTO` | Trust `X-Forwarded-Proto` from a controlled reverse proxy | `false` |
 | `LOG_LEVEL`      | Logging verbosity            | `INFO`                   |
 | `METRICS_ENABLED`| Enable Prometheus metrics    | `true`                   |
 | `SECURE_SSL_REDIRECT` | Redirect HTTP to HTTPS in deployment | `false` |
@@ -174,21 +175,36 @@ promoting beyond local development:
 
 - Keep `DEBUG=false`, `LOG_LEVEL=info`, and `LOG_JSON=true`.
 - Replace `SECRET_KEY`, local Postgres, Redis, and pgAdmin defaults; pgAdmin is
-  local-only.
+  local-only. Rotate any development key copied from an older `.env.example`
+  before promoting. Older keys can pass Django's deployment check because they
+  meet its length requirement and lack the `django-insecure-` prefix.
 - Set `ALLOWED_HOSTS` and `CORS_ORIGIN` to deployed hosts/origins. Do not use
   wildcards.
-- Enable HTTPS-owned settings when TLS is active:
+- Enable `TRUST_FORWARDED_PROTO=true` only when the app is reachable exclusively
+  through a proxy that overwrites `X-Forwarded-Proto` with the original scheme.
+  Production Compose enables this for nginx. Its default listener is HTTP only.
+  Terminate TLS at nginx before enabling redirects, or configure the proxy chain
+  to pass the verified scheme from a trusted TLS terminator. Forwarding `http`
+  for HTTPS requests causes a redirect loop.
+- Once TLS is active, set
   `SECURE_SSL_REDIRECT=true`, `SECURE_HSTS_SECONDS=31536000`,
-  `SESSION_COOKIE_SECURE=true`, and `CSRF_COOKIE_SECURE=true`.
-- Run `make django-check-deploy` before promoting a production configuration.
+  `SESSION_COOKIE_SECURE=true`, and `CSRF_COOKIE_SECURE=true`. Container probes
+  can still use HTTP GET on `/health/live`. GET requests to `/health/ready`
+  and application routes redirect to HTTPS.
+- Before promoting, export the production values for `DEBUG`, `SECRET_KEY`,
+  HTTPS redirects, HSTS, and secure cookies, then run `make django-check-deploy`.
+  The check fails on warnings. When these variables are unset in the shell,
+  the target uses synthetic production defaults in place of the corresponding
+  `.env` entries so the same check can run locally and in CI.
 - The image runs one Gunicorn worker per container so `/metrics` represents the
   whole process. Scale containers horizontally instead of adding in-process
   workers unless Prometheus multiprocess aggregation is configured first.
 - Production schema changes go through `make db-deploy`.
 - Use `docker-compose.prod.yml` for a production-like local smoke test:
   `docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build`.
-  Nginx is the public entry point on `HTTP_PORT`; the app, Postgres, and Redis
-  ports are internal to the Compose network.
+  Set `HTTP_PORT` to change the public nginx port. In production Compose,
+  nginx always forwards to `app:8000` regardless of `PORT`. The app, Postgres
+  and Redis stay internal to the Compose network.
 
 ### Container Releases
 

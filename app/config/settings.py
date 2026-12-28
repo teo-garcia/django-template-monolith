@@ -102,6 +102,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SECURE_SSL_REDIRECT = _settings.secure_ssl_redirect
+SECURE_PROXY_SSL_HEADER = _settings.proxy_ssl_header
+# Both container probes use HTTP. Readiness and all other routes still redirect.
+SECURE_REDIRECT_EXEMPT = [r"^health/live\Z"]
 SECURE_HSTS_SECONDS = _settings.secure_hsts_seconds
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _settings.secure_hsts_seconds > 0
 SECURE_HSTS_PRELOAD = _settings.secure_hsts_seconds > 0
