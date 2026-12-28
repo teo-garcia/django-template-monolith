@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from pydantic import Field
@@ -16,9 +17,10 @@ class AppSettings(BaseSettings):
     app_name: str = "Django Monolith Template"
     app_version: str = "1"
     debug: bool = False
+    docs_enabled: bool = Field(default_factory=lambda: os.environ.get("DOCS_DEV_DEFAULT") == "true")
     port: int = 8000
     api_prefix: str = "/api/v1"
-    secret_key: str = "local-template-secret-key-with-enough-entropy-for-checks"  # noqa: S105
+    secret_key: str = "django-insecure-django-template-local-development-key"  # noqa: S105
     allowed_hosts: str = "localhost,127.0.0.1,0.0.0.0"
     shutdown_timeout: int = 10
 
@@ -55,6 +57,7 @@ class AppSettings(BaseSettings):
     otel_exporter_otlp_traces_endpoint: str = "http://localhost:4318/v1/traces"
 
     # Deployment security
+    trust_forwarded_proto: bool = False
     secure_ssl_redirect: bool = False
     secure_hsts_seconds: int = 0
     session_cookie_secure: bool = False
@@ -68,6 +71,10 @@ class AppSettings(BaseSettings):
     @property
     def allowed_hosts_list(self) -> list[str]:
         return [h.strip() for h in self.allowed_hosts.split(",")]
+
+    @property
+    def proxy_ssl_header(self) -> tuple[str, str] | None:
+        return ("HTTP_X_FORWARDED_PROTO", "https") if self.trust_forwarded_proto else None
 
 
 @lru_cache(maxsize=1)

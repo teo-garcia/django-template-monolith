@@ -81,7 +81,7 @@ ignore_missing_imports = true
 # -- pytest --
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "app.config.settings"
+DJANGO_SETTINGS_MODULE = "tests.settings"
 asyncio_mode = "auto"
 testpaths = ["tests"]
 strict_markers = true

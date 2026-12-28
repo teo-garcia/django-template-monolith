@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse
 from ninja import Query, Router, Status
 
 from app.modules.tasks.models import TaskStatus
+from app.modules.tasks.openapi import CREATE_TASK_EXAMPLES
 from app.modules.tasks.schemas import CreateTaskSchema, PaginationMeta, TaskListResponse, TaskResponse, UpdateTaskSchema
 from app.modules.tasks.service import TasksService
 from app.shared.exceptions.schemas import ErrorEnvelope
@@ -47,6 +48,7 @@ def get_task(
     "",
     response={HTTPStatus.CREATED: TaskResponse, HTTPStatus.UNPROCESSABLE_ENTITY: ErrorEnvelope},
     by_alias=True,
+    openapi_extra=CREATE_TASK_EXAMPLES,
 )
 @api_ratelimit
 def create_task(request: HttpRequest, data: CreateTaskSchema) -> Status[TaskResponse]:

@@ -39,11 +39,13 @@ def _database_from_url(database_url: str) -> dict[str, Any]:
 
 SECRET_KEY = _settings.secret_key
 DEBUG = _settings.debug
+DOCS_ENABLED = _settings.docs_enabled
 ALLOWED_HOSTS = _settings.allowed_hosts_list
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "ninja",
     "app.modules.tasks",
 ]
 
@@ -102,6 +104,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SECURE_SSL_REDIRECT = _settings.secure_ssl_redirect
+SECURE_PROXY_SSL_HEADER = _settings.proxy_ssl_header
+# Both container probes use HTTP. Readiness and all other routes still redirect.
+SECURE_REDIRECT_EXEMPT = [r"^health/live\Z"]
 SECURE_HSTS_SECONDS = _settings.secure_hsts_seconds
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _settings.secure_hsts_seconds > 0
 SECURE_HSTS_PRELOAD = _settings.secure_hsts_seconds > 0

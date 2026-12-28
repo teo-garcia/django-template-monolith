@@ -12,7 +12,7 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
 
-_DOCS_PATHS = frozenset({"/docs", "/openapi.json", "/api/docs", "/api/docs/openapi.json"})
+_SWAGGER_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
 
 
 class SecurityHeadersMiddleware:
@@ -21,10 +21,9 @@ class SecurityHeadersMiddleware:
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
-        is_docs = request.path in _DOCS_PATHS
         for header, value in SECURITY_HEADERS.items():
-            if is_docs and header == "Content-Security-Policy":
-                continue
+            if header == "Content-Security-Policy" and request.path == "/docs" and response.status_code == 200:
+                value = _SWAGGER_CSP
             if header not in response:
                 response[header] = value
         return response

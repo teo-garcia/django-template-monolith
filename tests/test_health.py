@@ -1,5 +1,27 @@
 import pytest
-from django.test import Client
+from django.test import Client, override_settings
+
+from app.config.env import AppSettings
+
+
+@override_settings(SECURE_SSL_REDIRECT=True, ALLOWED_HOSTS=["api.example.com"])
+def test_https_redirect_exempts_only_the_liveness_probe() -> None:
+    client = Client()
+    assert client.get("/health/live", HTTP_HOST="localhost:8000").status_code == 200
+    for path in ("/", "/health", "/health/ready", "/health/live/extra", "/api/v1/tasks"):
+        response = client.get(path, HTTP_HOST="api.example.com")
+        assert response.status_code == 301
+        assert response.headers["Location"] == f"https://api.example.com{path}"
+
+
+@override_settings(SECURE_SSL_REDIRECT=True)
+@pytest.mark.parametrize(("trusted", "expected"), [(False, 301), (True, 200)])
+def test_forwarded_https_requires_a_trusted_proxy(trusted: bool, expected: int) -> None:
+    config = AppSettings(trust_forwarded_proto=trusted)
+    with override_settings(SECURE_PROXY_SSL_HEADER=config.proxy_ssl_header):
+        client = Client()
+        assert client.get("/", HTTP_X_FORWARDED_PROTO="https").status_code == expected
+        assert client.get("/", HTTP_X_FORWARDED_PROTO="http").status_code == 301
 
 
 @pytest.mark.django_db

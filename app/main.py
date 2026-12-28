@@ -1,7 +1,9 @@
 from typing import Any
 
+from django.conf import settings as django_settings
 from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI
+from ninja.openapi.docs import Swagger
 from ninja.openapi.schema import OpenAPISchema
 
 from app.config.env import get_settings
@@ -31,7 +33,9 @@ class EnvelopeNinjaAPI(NinjaAPI):
 api = EnvelopeNinjaAPI(
     title=settings.app_name,
     version=settings.app_version,
-    docs_url="/docs",
+    docs_url="/docs" if django_settings.DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if django_settings.DOCS_ENABLED else None,
+    docs=Swagger(settings={"validatorUrl": None}),
 )
 
 register_exception_handlers(api)
